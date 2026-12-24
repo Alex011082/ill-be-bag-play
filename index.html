@@ -12,7 +12,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.b14e2dd1e9","experimentalVK":false,"fileSizes":{"index.b14e2dd1e9.pck":9296788,"index.b14e2dd1e9.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.b8b8c2128c","experimentalVK":false,"fileSizes":{"index.b8b8c2128c.pck":11744144,"index.b8b8c2128c.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -375,6 +375,43 @@
 	</div>
 
 	<script>
+/* THE PHONE TOOK THE GRAPHICS MEMORY AWAY. It does that to a page that grew too big or lay in the
+   background, and the engine cannot go on after it: all it has is an English alert over a dead picture.
+   Listening before the engine does, and starting the page again by ourselves: the files are already in the
+   browser, so it is a few seconds. A second loss within a minute waits for a touch instead of going round. */
+(function () {
+	const KEY = 'bag_picture_lost';
+	const SAYS = {
+		ru: 'Телефону не хватило памяти. Коснись экрана, чтобы играть дальше',
+		he: 'נגמר הזיכרון בטלפון. געו במסך כדי להמשיך לשחק',
+		en: 'The phone ran out of memory. Touch the screen to play on',
+	};
+	document.getElementById('canvas').addEventListener('webglcontextlost', function (e) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		let before = 0;
+		try {
+			before = Number(sessionStorage.getItem(KEY)) || 0;
+			sessionStorage.setItem(KEY, String(Date.now()));
+		} catch (err) { before = Date.now(); }
+		const again = function () { location.reload(); };
+		if (Date.now() - before > 60000) {
+			if (!document.hidden) { again(); return; }
+			document.addEventListener('visibilitychange', again, { once: true });
+			return;
+		}
+		const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+		const note = document.createElement('div');
+		note.id = 'picture-lost';
+		note.dir = 'auto';
+		note.textContent = SAYS[lang] || SAYS.en;
+		note.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;' +
+			'padding:24px;background:rgba(6,34,43,.92);color:#fff;font:600 22px/1.4 system-ui,sans-serif;text-align:center';
+		note.addEventListener('click', again);
+		document.body.appendChild(note);
+	}, true);
+}());
+
 /* ============================================================================================
    THE TILT BRIDGE, BECAUSE GODOT'S WEB EXPORT HAS NO SENSORS AT ALL.
 
@@ -453,9 +490,9 @@
 })();
 	</script>
 
-	<script src="index.b14e2dd1e9.js"></script>
+	<script src="index.b8b8c2128c.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.b14e2dd1e9","experimentalVK":false,"fileSizes":{"index.b14e2dd1e9.pck":9296788,"index.b14e2dd1e9.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.b8b8c2128c","experimentalVK":false,"fileSizes":{"index.b8b8c2128c.pck":11744144,"index.b8b8c2128c.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
