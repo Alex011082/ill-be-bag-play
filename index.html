@@ -13,7 +13,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.18240ccb84.pck","experimentalVK":false,"fileSizes":{"index.18240ccb84.pck":15835428,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.1a96b59490.pck","experimentalVK":false,"fileSizes":{"index.1a96b59490.pck":16010584,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -381,6 +381,7 @@
 		ru: 'Телефону не хватило памяти. Коснись экрана, чтобы играть дальше',
 		he: 'נגמר הזיכרון בטלפון. געו במסך כדי להמשיך לשחק',
 		en: 'The phone ran out of memory. Touch the screen to play on',
+		es: 'El teléfono se quedó sin memoria. Toca la pantalla para seguir jugando',
 	};
 	document.getElementById('canvas').addEventListener('webglcontextlost', function (e) {
 		e.preventDefault();
@@ -522,9 +523,42 @@
 	};
 }());
 	</script>
+	<script>
+// SOUND ON A PHONE. An iPhone with its ring switch on silent mutes a page that has not said it plays sound on purpose;
+// and a context that was started or interrupted outside of a touch (a call, another tab) stays asleep until somebody
+// wakes it within one.
+(function () {
+	try {
+		if (navigator.audioSession) {
+			navigator.audioSession.type = 'playback';
+		}
+	} catch (err) { /* an older browser: the switch wins */ }
+	const Real = window.AudioContext || window.webkitAudioContext;
+	if (!Real) {
+		return;
+	}
+	const made = [];
+	window.AudioContext = class extends Real {
+		constructor(...how) {
+			super(...how);
+			made.push(this);
+		}
+	};
+	function wake() {
+		for (const ctx of made) {
+			if (ctx.state !== 'running' && ctx.state !== 'closed') {
+				ctx.resume().catch(function () { /* the next touch will */ });
+			}
+		}
+	}
+	for (const what of ['touchend', 'pointerup', 'click', 'keydown']) {
+		window.addEventListener(what, wake, { capture: true, passive: true });
+	}
+}());
+	</script>
 	<script src="index.4bf5588195.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.18240ccb84.pck","experimentalVK":false,"fileSizes":{"index.18240ccb84.pck":15835428,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.1a96b59490.pck","experimentalVK":false,"fileSizes":{"index.1a96b59490.pck":16010584,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -546,6 +580,7 @@ const engine = new Engine(GODOT_CONFIG);
 		ru: { load: 'Загружаю Тель-Авив…', start: 'Надуваю пакет…', build: 'Строю город…' },
 		he: { load: 'טוען את תל אביב…', start: 'מנפח את השקית…', build: 'בונה את העיר…' },
 		en: { load: 'Loading Tel Aviv…', start: 'Inflating the bag…', build: 'Building the city…' },
+		es: { load: 'Cargando Tel Aviv…', start: 'Inflando la bolsa…', build: 'Construyendo la ciudad…' },
 	};
 	const say = WORDS[(navigator.language || 'en').slice(0, 2).toLowerCase()] || WORDS.en;
 	phase.dir = 'auto';
