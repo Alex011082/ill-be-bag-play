@@ -14,7 +14,7 @@
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
 	<meta name="twitter:card" content="summary_large_image">
-	<link rel="preload" as="script" href="index.4bf5588195.js">
+	<link rel="preload" as="script" href="index.45c09bbb3f.js">
 	<link rel="preload" as="image" href="loading_hero.jpg" media="(max-aspect-ratio: 976/1737)">
 	<link rel="preload" as="image" href="loading_hero_wide.jpg" media="(min-aspect-ratio: 977/1737)">
 	<!--
@@ -23,7 +23,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.dadf88b983.pck","experimentalVK":false,"fileSizes":{"index.dadf88b983.pck":14953704,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.566a77fb91.pck","experimentalVK":false,"fileSizes":{"index.566a77fb91.pck":11358768,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -500,9 +500,11 @@
    ones away itself. Their names carry their contents, so an old one can never be taken for a new one, and what this
    build does not use is thrown out. Not while the game is loading, when a phone has no memory to spare: after the menu
    has stood for a while, and from what the browser still has, so that nothing is downloaded twice. */
+window.bagVoiceFiles = { he: 'voices_he.466fe3f4a2.pck', ru: 'voices_ru.6afb8a5def.pck', en: 'voices_en.43c0ad0d3f.pck', ar: 'voices_ar.7f63d550f2.pck' };
 (function () {
-	const BOX = 'bag-files', BIG = /\/index\.[0-9a-f]{10}\.(pck|wasm)$/, WAIT_MS = 3000, LATER_MS = 8000;
-	const real = window.fetch, used = [], fresh = [];
+	const BOX = 'bag-files', BIG = /\/(index|voices_[a-z]+)\.[0-9a-f]{10}\.(pck|wasm)$/, WAIT_MS = 3000, LATER_MS = 8000;
+	const real = window.fetch, fresh = [];
+	const used = Object.values(window.bagVoiceFiles).map(function (f) { return new URL(f, location.href).href; });
 	window.bagKept = [];
 	if (!window.caches) { window.bagKeep = function () {}; return; }
 	// A storage that does not answer must not hold the game.
@@ -528,11 +530,12 @@
 				for (const old of await box.keys()) {
 					if (!used.includes(old.url)) { await box.delete(old); }
 				}
-				for (const url of fresh) {
+				const those = fresh.splice(0);
+				for (const url of those) {
 					const got = await real.call(window, url, { cache: 'force-cache' });
 					if (got.ok) { await box.put(url, got); }
 				}
-				if (fresh.length) { window.bagNote('PAGE put away for the next time: ' + fresh.length); }
+				if (those.length) { window.bagNote('PAGE put away for the next time: ' + those.length); }
 			}).catch(function (err) { window.bagNote('PAGE nothing put away: ' + err); });
 		}, LATER_MS);
 	};
@@ -800,9 +803,113 @@
 	}
 }());
 	</script>
-	<script src="index.4bf5588195.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.dadf88b983.pck","experimentalVK":false,"fileSizes":{"index.dadf88b983.pck":14953704,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// THE FILM OF THE BEST PRANK (game/run/prank_clip.gd says when). The picture on the screen is copied to a small canvas
+// right after it is drawn, and the browser packs those with the sound into a file for a friend. Only the kind of file
+// that telephones and messengers open: a browser that cannot make it sends the newspaper as before.
+window.bagClip = (function () {
+	const KINDS = window.bagClipKinds || ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2'];
+	const SHORT = 540, EVERY_MS = 30, BITS = 3000000, NAME = 'illbebag.fun';
+	const can = window.MediaRecorder && window.AudioNode && HTMLCanvasElement.prototype.captureStream;
+	const kind = can ? KINDS.find(function (k) { return MediaRecorder.isTypeSupported(k); }) : '';
+	const outs = new Set();
+	const me = { file: null };
+	let now = null, flight = 0;
+	if (kind) {
+		// Whatever the game plays goes into the loudspeaker through these; while a film is made, into it as well.
+		const join = AudioNode.prototype.connect;
+		AudioNode.prototype.connect = function (into, ...how) {
+			if (into instanceof AudioDestinationNode) {
+				outs.add(this);
+			}
+			return join.call(this, into, ...how);
+		};
+	}
+	function hush(film) {
+		for (const out of film.heard) {
+			try {
+				out.disconnect(film.ear);
+			} catch (err) { /* it has left by itself */ }
+		}
+		film.heard = [];
+	}
+	me.able = function () { return !!kind; };
+	me.begin = function () {
+		try {
+			const game = document.getElementById('canvas');
+			const k = SHORT / Math.min(game.width, game.height);
+			const film = { game: game, small: document.createElement('canvas'), last: 0, parts: [], heard: [], ear: null, keep: false, flight: flight };
+			film.small.width = Math.round(game.width * k / 2) * 2;
+			film.small.height = Math.round(game.height * k / 2) * 2;
+			film.pen = film.small.getContext('2d', { alpha: false });
+			const stream = film.small.captureStream(30);
+			for (const out of outs) {
+				if (out.context.state === 'running') {
+					film.ear = film.ear || out.context.createMediaStreamDestination();
+					if (film.ear.context === out.context) {
+						out.connect(film.ear);
+						film.heard.push(out);
+					}
+				}
+			}
+			if (film.ear) {
+				stream.addTrack(film.ear.stream.getAudioTracks()[0]);
+			}
+			film.tape = new MediaRecorder(stream, { mimeType: kind, videoBitsPerSecond: BITS });
+			film.tape.ondataavailable = function (e) { film.parts.push(e.data); };
+			film.tape.onstop = function () {
+				hush(film);
+				stream.getTracks().forEach(function (t) { t.stop(); });
+				if (film.keep && film.flight === flight) {
+					const plain = kind.split(';')[0];
+					me.file = new File(film.parts, 'illbebag.' + plain.split('/')[1], { type: plain });
+				}
+			};
+			film.tape.start();
+			now = film;
+			return true;
+		} catch (err) {
+			now = null;
+			return false;
+		}
+	};
+	me.frame = function () {
+		const t = performance.now();
+		if (!now || t - now.last < EVERY_MS) {
+			return;
+		}
+		now.last = t;
+		const w = now.small.width, h = now.small.height, pen = now.pen;
+		pen.drawImage(now.game, 0, 0, w, h);
+		pen.font = '700 26px sans-serif';
+		pen.textAlign = 'center';
+		pen.lineWidth = 5;
+		pen.strokeStyle = 'rgba(0,0,0,.6)';
+		pen.fillStyle = '#fff';
+		pen.strokeText(NAME, w / 2, h - 18);
+		pen.fillText(NAME, w / 2, h - 18);
+	};
+	me.end = function (keep) {
+		const film = now;
+		now = null;
+		if (film) {
+			film.keep = keep;
+			if (film.tape.state !== 'inactive') {
+				film.tape.stop();
+			}
+		}
+	};
+	me.drop = function () {
+		me.end(false);
+		me.file = null;
+		flight++;
+	};
+	return me;
+}());
+	</script>
+	<script src="index.45c09bbb3f.js"></script>
+	<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.566a77fb91.pck","experimentalVK":false,"fileSizes":{"index.566a77fb91.pck":11358768,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -1020,6 +1127,22 @@ const engine = new Engine(GODOT_CONFIG);
 		displayFailureNotice(lacks(missing));
 	} else {
 		show(0, say.load);
+		// The voices come behind the game, a language at a time, when it asks for one (game/audio/voice_store.gd).
+		window.bagVoices = function (lang) {
+			fetch(window.bagVoiceFiles[lang]).then(function (got) {
+				if (!got.ok) { throw new Error(got.status); }
+				return got.arrayBuffer();
+			}).then(function (all) {
+				engine.copyToFS('/voices/' + lang + '.pck', all);
+				window.bagVoicesHere = lang;
+				window.bagNote('PAGE voices ' + lang + ' ' + all.byteLength);
+				if (++window.bagVoicesIn === Object.keys(window.bagVoiceFiles).length) { window.bagKeep(); }
+			}).catch(function (err) {
+				window.bagNote('PAGE no voices ' + lang + ': ' + err);
+				window.setTimeout(function () { window.bagVoices(lang); }, 20000);
+			});
+		};
+		window.bagVoicesIn = 0;
 		engine.startGame({
 			'onProgress': onProgress,
 		}).then(function () {
