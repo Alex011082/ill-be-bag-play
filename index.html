@@ -4,6 +4,16 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 	<title>I'LL BE BAG</title>
+	<!-- What a messenger shows when somebody sends the link. No og:url: some open that in place of what was sent, and
+	the score in the address would be lost. -->
+	<meta name="description" content="Fly a naughty plastic bag over Tel Aviv and stick to people's faces. Free, in the browser.">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="I'll Be Bag: can you do worse?">
+	<meta property="og:description" content="Fly a naughty plastic bag over Tel Aviv and stick to people's faces. Free, in the browser.">
+	<meta property="og:image" content="https://illbebag.fun/share.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta name="twitter:card" content="summary_large_image">
 	<link rel="preload" as="script" href="index.4bf5588195.js">
 	<link rel="preload" as="image" href="loading_hero.jpg" media="(max-aspect-ratio: 976/1737)">
 	<link rel="preload" as="image" href="loading_hero_wide.jpg" media="(min-aspect-ratio: 977/1737)">
@@ -13,7 +23,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.82f0bbf62d.pck","experimentalVK":false,"fileSizes":{"index.82f0bbf62d.pck":16288104,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.dadf88b983.pck","experimentalVK":false,"fileSizes":{"index.dadf88b983.pck":14953704,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -792,7 +802,7 @@
 	</script>
 	<script src="index.4bf5588195.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.82f0bbf62d.pck","experimentalVK":false,"fileSizes":{"index.82f0bbf62d.pck":16288104,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.4bf5588195","mainPack":"index.dadf88b983.pck","experimentalVK":false,"fileSizes":{"index.dadf88b983.pck":14953704,"index.4bf5588195.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -992,14 +1002,22 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	}
 
-	var missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
+	// The engine's own check opens a second WebGL context only to see whether one opens: 1.4 s of the start on the
+	// test server. A browser that has never heard of WebGL 2 is told at once, any other when the start has failed.
+	function whatIsMissing() {
+		return Engine.getMissingFeatures({
+			threads: GODOT_THREADS_ENABLED,
+		});
+	}
+	function lacks(what) {
+		return 'Error\nThe following features required to run Godot projects on the Web are missing:\n' + what.join('\n');
+	}
+	var missing = typeof WebGL2RenderingContext === 'undefined' ? whatIsMissing() : [];
 
 	if (window.bagOnlyLog) {
 		boot.parentNode.removeChild(boot);
 	} else if (missing.length !== 0) {
-		displayFailureNotice('Error\nThe following features required to run Godot projects on the Web are missing:\n' + missing.join('\n'));
+		displayFailureNotice(lacks(missing));
 	} else {
 		show(0, say.load);
 		engine.startGame({
@@ -1012,7 +1030,10 @@ const engine = new Engine(GODOT_CONFIG);
 			if (state !== 'done' && silent === null) {
 				listen();
 			}
-		}, displayFailureNotice);
+		}, function (err) {
+			var without = whatIsMissing();
+			displayFailureNotice(without.length ? lacks(without) : err);
+		});
 	}
 }());
 	</script>
