@@ -23,7 +23,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.e4ed29073a.pck","experimentalVK":false,"fileSizes":{"index.e4ed29073a.pck":13184860,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.d61d197e58.pck","experimentalVK":false,"fileSizes":{"index.d61d197e58.pck":13251928,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -907,9 +907,34 @@ window.bagClip = (function () {
 	return me;
 }());
 	</script>
+	<script>
+// THE LAST THING BEFORE THE LOUDSPEAKER. The words are loud now, and a scream, a horn and the sea on top of them are more
+// than it can play: what is over comes out as a crackle. Here everything together is held under that, and what is quiet
+// becomes a little louder. The engine has the same for the telephones' own builds (game/audio/audio_director.gd). It
+// stands behind the film's own ear above, so that a film has the sound that was heard.
+(function () {
+	if (!window.AudioNode || !window.DynamicsCompressorNode) {
+		return;
+	}
+	const join = AudioNode.prototype.connect, tops = new WeakMap();
+	AudioNode.prototype.connect = function (into, ...how) {
+		if (!(into instanceof AudioDestinationNode)) {
+			return join.call(this, into, ...how);
+		}
+		let top = tops.get(into);
+		if (!top) {
+			top = new DynamicsCompressorNode(into.context, { threshold: -6, knee: 4, ratio: 20, attack: 0.002, release: 0.15 });
+			tops.set(into, top);
+			join.call(top, into);
+		}
+		join.call(this, top);
+		return into;
+	};
+}());
+	</script>
 	<script src="index.45c09bbb3f.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.e4ed29073a.pck","experimentalVK":false,"fileSizes":{"index.e4ed29073a.pck":13184860,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.d61d197e58.pck","experimentalVK":false,"fileSizes":{"index.d61d197e58.pck":13251928,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
