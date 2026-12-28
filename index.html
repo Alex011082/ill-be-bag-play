@@ -23,7 +23,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.3d7c9fb967.pck","experimentalVK":false,"fileSizes":{"index.3d7c9fb967.pck":13833236,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.0aed6235da.pck","experimentalVK":false,"fileSizes":{"index.0aed6235da.pck":13863608,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -549,12 +549,8 @@ window.bagVoiceFiles = { he: 'voices_he.824147b53e.pck', ru: 'voices_ru.04366397
    browser, so it is a few seconds. A second loss within a minute waits for a touch instead of going round. */
 (function () {
 	const KEY = 'bag_picture_lost';
-	const SAYS = {
-		ru: 'Телефону не хватило памяти. Коснись экрана, чтобы играть дальше',
-		he: 'נגמר הזיכרון בטלפון. געו במסך כדי להמשיך לשחק',
-		en: 'The phone ran out of memory. Touch the screen to play on',
-		es: 'El teléfono se quedó sin memoria. Toca la pantalla para seguir jugando',
-	};
+	// English for everybody, like the rest of what the page itself says.
+	const SAYS = 'The phone ran out of memory. Touch the screen to play on';
 	document.getElementById('canvas').addEventListener('webglcontextlost', function (e) {
 		e.preventDefault();
 		e.stopImmediatePropagation();
@@ -570,11 +566,10 @@ window.bagVoiceFiles = { he: 'voices_he.824147b53e.pck', ru: 'voices_ru.04366397
 			document.addEventListener('visibilitychange', again, { once: true });
 			return;
 		}
-		const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
 		const note = document.createElement('div');
 		note.id = 'picture-lost';
 		note.dir = 'auto';
-		note.textContent = SAYS[lang] || SAYS.en;
+		note.textContent = SAYS;
 		note.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;' +
 			'padding:24px;background:rgba(6,34,43,.92);color:#fff;font:600 22px/1.4 system-ui,sans-serif;text-align:center';
 		note.addEventListener('click', again);
@@ -934,7 +929,7 @@ window.bagClip = (function () {
 	</script>
 	<script src="index.45c09bbb3f.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.3d7c9fb967.pck","experimentalVK":false,"fileSizes":{"index.3d7c9fb967.pck":13833236,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.0aed6235da.pck","experimentalVK":false,"fileSizes":{"index.0aed6235da.pck":13863608,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -952,14 +947,8 @@ const engine = new Engine(GODOT_CONFIG);
 	// The game reports every frame while it builds. If it falls silent for this long something is wrong in it,
 	// and a picture that never leaves would hide what.
 	const SILENT_MS = 45000;
-	const WORDS = {
-		ru: { load: 'Загружаю Тель-Авив…', start: 'Надуваю пакет…', build: 'Строю город…' },
-		he: { load: 'טוען את תל אביב…', start: 'מנפח את השקית…', build: 'בונה את העיר…' },
-		en: { load: 'Loading Tel Aviv…', start: 'Inflating the bag…', build: 'Building the city…' },
-		es: { load: 'Cargando Tel Aviv…', start: 'Inflando la bolsa…', build: 'Construyendo la ciudad…' },
-	};
-	const say = WORDS[(navigator.language || 'en').slice(0, 2).toLowerCase()] || WORDS.en;
-	phase.dir = 'auto';
+	// English for everybody, whatever language the game is played in.
+	const say = { load: 'Loading Tel Aviv map…', start: 'Inflating the bag…', build: 'Building the city…' };
 
 	var state = 'download';
 	var silent = null;
