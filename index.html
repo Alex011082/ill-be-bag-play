@@ -23,7 +23,7 @@
 	Selected by html/custom_html_shell in export_presets.cfg; the exporter substitutes
 	I'LL BE BAG, <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.d61d197e58.pck","experimentalVK":false,"fileSizes":{"index.d61d197e58.pck":13251928,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
+, index.js, {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.e516ff6926.pck","experimentalVK":false,"fileSizes":{"index.e516ff6926.pck":13256072,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4} and
 	false and writes the result as build/web/index.html.  The stock
 	shell's index.png / #242424 / show-image--true fullsize--true use-filter--true tokens are
 	DELIBERATELY ABSENT: they drive the Godot-logo-on-#242424 splash this file replaces.
@@ -934,7 +934,7 @@ window.bagClip = (function () {
 	</script>
 	<script src="index.45c09bbb3f.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.d61d197e58.pck","experimentalVK":false,"fileSizes":{"index.d61d197e58.pck":13251928,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index.45c09bbb3f","mainPack":"index.e516ff6926.pck","experimentalVK":false,"fileSizes":{"index.e516ff6926.pck":13256072,"index.45c09bbb3f.wasm":24058206},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -946,9 +946,9 @@ const engine = new Engine(GODOT_CONFIG);
 	const sub = document.getElementById('boot-sub');
 	const notice = document.getElementById('boot-notice');
 
-	// The bar is one road from the first byte to a city that can be flown in. The engine's own start is the one
-	// stretch nobody can measure: the bar waits there and breathes.
-	const DOWNLOADED = 0.5, STARTED = 0.6;
+	// The bar is one road from the first byte to the menu; the city is put up behind that, while a bag and a place
+	// are being chosen. The engine's own start is the one stretch nobody can measure: the bar waits there and breathes.
+	const DOWNLOADED = 0.8, STARTED = 0.9;
 	// The game reports every frame while it builds. If it falls silent for this long something is wrong in it,
 	// and a picture that never leaves would hide what.
 	const SILENT_MS = 45000;
@@ -988,13 +988,15 @@ const engine = new Engine(GODOT_CONFIG);
 	// Called by scenes/boot.gd: how much of the city stands and has been drawn once, 0..1.
 	window.bagBuilt = function (done) {
 		if (state === 'done' || state === 'failed') {
+			if (done >= 1 && state === 'done') { built(); }
 			return;
 		}
 		if (state !== 'building') { window.bagNote('PAGE the engine runs'); }
 		state = 'building';
 		window.clearTimeout(silent);
 		if (done >= 1) {
-			finish();
+			window.bagMenu();
+			built();
 			return;
 		}
 		listen();
@@ -1012,14 +1014,26 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	});
 
+	// Not while the city is being put up: that takes the memory and may hold a slow phone for a while.
+	var stands = false;
+	function built() {
+		if (stands) {
+			return;
+		}
+		stands = true;
+		window.bagNote('PAGE the city stands');
+		window.bagFlies();
+		window.bagKeep();
+	}
+
+	// And this one: the menu can be pressed.
+	window.bagMenu = finish;
 	function finish() {
-		if (state === 'done') {
+		if (state === 'done' || state === 'failed') {
 			return;
 		}
 		state = 'done';
 		window.bagNote('PAGE the menu is there');
-		window.bagFlies();
-		window.bagKeep();
 		window.clearTimeout(silent);
 		boot.classList.add('boot--gone');
 		// Matches the 450 ms CSS transition; the node is removed rather than left
